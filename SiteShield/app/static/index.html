@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SiteShield | Property Risk Intelligence</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/static/style.css?v=1.2.1">
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><span class="brandmark">S</span><div><b>SiteShield</b><small>PROPERTY RISK INTELLIGENCE</small></div></div>
+  <div class="side-label">WORKSPACE</div>
+  <a class="nav active" href="#assessment">▦ &nbsp; Risk assessment</a>
+  <a class="nav" href="#geo">◎ &nbsp; Geographic context</a>
+  <a class="nav" href="#history">◷ &nbsp; Assessment history</a>
+  <div class="sidebar-note"><b>Prototype mode</b><p>Hybrid rules + ML screening. Not an engineering certification.</p></div>
+  <div class="side-foot">SITESHIELD · MVP 1.1</div>
+</aside>
+<main>
+<div id="appMessage" class="app-message hidden" role="status" aria-live="polite"></div>
+<header><div><div class="eyebrow">PROPERTY LOSS PREVENTION / ANALYTICS</div><h1>Property risk overview</h1><p class="sub">Assess site vulnerabilities. Prioritize practical loss-prevention actions.</p></div><div class="status" id="apiStatus"><i></i> Checking API…</div></header>
+<section class="hero">
+ <div><div class="eyebrow light">RISK INTELLIGENCE WORKSPACE</div><h2>Understand exposure.<br><em>Strengthen resilience.</em></h2><p>Run a structured screening across fire, flood and earthquake hazards.</p></div>
+ <div class="hero-stat"><span>ASSESSMENT ENGINE</span><b>70% <small>Rules</small></b><div class="mix"><i></i><i></i></div><span>30% MACHINE LEARNING · SYNTHETIC DEMO MODEL</span></div>
+</section>
+<section id="assessment" class="section-head"><div><div class="eyebrow">01 / NEW ASSESSMENT</div><h2>Property assessment</h2><p class="sub">Rate each factor from 0 to 100. Higher vulnerability values indicate greater concern; readiness fields use the opposite scale.</p></div><button id="demoBtn" class="btn ghost">Load demo property</button></section>
+<form id="assessmentForm">
+ <div class="form-card">
+  <div class="card-title"><span class="num">A</span><div><h3>Property profile</h3><p>Identify the facility being screened.</p></div></div>
+  <div class="grid profile">
+   <label>Property / facility name<input name="property_name" required value="Chennai Distribution Warehouse" maxlength="100"></label>
+   <label>Location<input name="location" required value="Chennai, Tamil Nadu, India" maxlength="120"></label>
+   <label>Property type<select name="property_type"><option>Factory</option><option>Warehouse</option><option>Distribution centre</option><option>Industrial plant</option></select></label>
+  </div>
+ </div>
+ <div class="hazard-grid">
+  <div class="form-card">
+   <div class="card-title"><span class="hazard-icon fire">♨</span><div><h3>Fire risk factors</h3><p>Readiness fields: higher is better. Vulnerability fields: higher is worse.</p></div></div>
+   <div id="fireFields"></div>
+  </div>
+  <div class="form-card">
+   <div class="card-title"><span class="hazard-icon flood">≈</span><div><h3>Flood risk factors</h3><p>Exposure fields: higher is worse; protection fields: higher is better.</p></div></div>
+   <div id="floodFields"></div>
+  </div>
+  <div class="form-card">
+   <div class="card-title"><span class="hazard-icon quake">⌁</span><div><h3>Earthquake risk factors</h3><p>Hazard / vulnerability fields: higher is worse; readiness fields: higher is better.</p></div></div>
+   <div id="quakeFields"></div>
+  </div>
+ </div>
+ <div class="submit-row"><div><b>Ready to calculate?</b><p>Results combine transparent rule-based scores with a demo ML estimate.</p></div><button class="btn primary" type="submit" id="runBtn">Run risk assessment <span>→</span></button></div>
+</form>
+<section id="results" class="results hidden">
+ <div class="section-head"><div><div class="eyebrow">02 / ASSESSMENT OUTPUT</div><h2 id="resultTitle">Risk assessment</h2><p class="sub" id="resultMeta"></p></div><button class="btn ghost" id="printBtn">Print / save PDF</button></div>
+ <div class="overall-card"><div><div class="eyebrow light">COMBINED SCREENING SCORE</div><div class="overall-number" id="overallScore">—</div><span id="overallCategory" class="pill">—</span></div><div class="overall-copy"><b>What this means</b><p>This is a prototype screening score to help prioritize follow-up. It is not a probability of loss, insurance rating or engineering conclusion.</p></div></div>
+ <div class="score-grid" id="scoreGrid"></div>
+ <div class="form-card recommendation-card"><div class="card-title"><span class="num">✓</span><div><h3>Recommended loss-prevention actions</h3><p>Prioritized from the assessment inputs.</p></div></div><div id="recommendations"></div></div>
+ <div class="method-note" id="methodNote"></div>
+</section>
+
+<section id="simulator" class="simulator hidden">
+ <div class="section-head"><div><div class="eyebrow">03 / WHAT-IF ANALYSIS</div><h2>Risk improvement simulator</h2><p class="sub">Adjust protection and vulnerability inputs to explore a hypothetical improvement scenario.</p></div></div>
+ <div class="sim-layout">
+  <div class="form-card">
+   <div class="card-title"><span class="num">↗</span><div><h3>Proposed improvements</h3><p>Change the target values. The original assessment remains unchanged.</p></div></div>
+   <div id="simFields"></div>
+   <button type="button" class="btn primary" id="simulateBtn">Compare scenario <span>→</span></button>
+  </div>
+  <div class="form-card sim-output" id="simOutput">
+   <div class="eyebrow">SCENARIO COMPARISON</div>
+   <h3>See the impact of proposed changes</h3>
+   <p class="sub">Run an assessment first, then adjust the proposed values and compare the screening scores.</p>
+  </div>
+ </div>
+ <p class="sim-disclaimer">Scenario simulation is illustrative. A lower score is not a guarantee of reduced real-world losses or proof of compliance. Validate proposed measures with qualified engineers.</p>
+</section>
+
+<section id="geo" class="geo-section">
+ <div class="section-head"><div><div class="eyebrow">04 / LOCATION INTELLIGENCE</div><h2>Geographic hazard context</h2><p class="sub">Locate a facility and review nearby recorded earthquake activity. This is contextual information, not a site-specific hazard rating.</p></div></div>
+ <div class="geo-layout">
+  <div class="form-card geo-controls">
+   <div class="card-title"><span class="num">◎</span><div><h3>Locate a property</h3><p>Search for a city, address or facility location.</p></div></div>
+   <label for="geoQuery">Property location</label>
+   <div class="geo-search"><input id="geoQuery" type="text" value="Chennai, Tamil Nadu, India" placeholder="e.g. Chennai, Tamil Nadu, India"><button class="btn primary" id="geoSearchBtn" type="button">Locate</button></div>
+   <div id="geoStatus" class="geo-status" aria-live="polite">Enter a location and select Locate to place it on the map.</div>
+   <div id="geoDetails" class="geo-details hidden"></div>
+   <div class="geo-source">Location search: OpenStreetMap Nominatim. Map: © OpenStreetMap contributors.</div>
+  </div>
+  <div class="form-card map-card"><div id="siteMap" role="application" aria-label="Map showing the searched property location"></div></div>
+ </div>
+ <div class="form-card quake-context">
+  <div class="card-title"><span class="hazard-icon quake">⌁</span><div><h3>Recent nearby earthquake records</h3><p>USGS earthquake catalogue · events in the surrounding 100 km · recent 30 days.</p></div></div>
+  <div id="quakeStatus" class="geo-status">Locate a property to retrieve nearby catalogue records.</div>
+  <div id="quakeResults"></div>
+  <p class="geo-caveat">Recent earthquake records describe observed events only. They do not establish future earthquake probability, building vulnerability or design-level ground motion. Flood and other hazard layers are not yet connected to authoritative local datasets.</p>
+ </div>
+</section>
+<section id="history" class="history">
+ <div class="section-head"><div><div class="eyebrow">05 / RECORDS</div><h2>Recent assessments</h2><p class="sub">Saved locally in the app database.</p></div><button class="btn ghost" id="refreshBtn">Refresh</button></div>
+ <div id="historyList" class="history-list" aria-live="polite"><p class="sub">Loading assessments…</p></div><p class="history-help">Select any saved assessment to reopen its full results and simulator baseline.</p>
+</section>
+<footer>SiteShield is an independent student prototype. It is not affiliated with FM Global and does not reproduce proprietary scoring methods. Always use authoritative hazard information and qualified engineering review.</footer>
+</main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="/static/app.js?v=1.2.1"></script>
+</body></html>
