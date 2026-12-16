@@ -21,10 +21,13 @@ jobs:
 
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install -r SiteShield/requirements-dev.txt
 
       - name: Compile Python files
-        run: python -m compileall -q SiteShield/app
+        working-directory: SiteShield
+        run: python -m compileall -q app
 
       - name: Run tests
-        run: pytest -q SiteShield/tests
+        working-directory: SiteShield
+        run: python -m pytest -q tests
